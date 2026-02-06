@@ -1,0 +1,45 @@
+name: Compare DOCX Files from Google Drive
+
+on:
+  workflow_dispatch:        # manual trigger
+  # schedule:
+  #   - cron: "0 8 * * *"   # optional: daily at 8 AM UTC
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create service account JSON
+        run: |
+          echo '${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}' > service-account.json
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          load: true
+          tags: docx-comparer:latest
+
+      - name: Run comparison
+        run: |
+          mkdir -p docs
+          docker run --rm \
+            -v ${{ github.workspace }}/service-account.json:/app/service-account.json \
+            -v ${{ github.workspace }}/docs:/app/docs \
+            -e GOOGLE_APPLICATION_CREDENTIALS=/app/service-account.json \
+            -e DRIVE_FILE1_ID=${{ secrets.DRIVE_FILE1_ID }} \
+            -e DRIVE_FILE2_ID=${{ secrets.DRIVE_FILE2_ID }} \
+            docx-comparer:latest
+
+      - name: Upload downloaded files (for debugging)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: downloaded-docs
+          path: docs/

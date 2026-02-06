@@ -1,0 +1,41 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# GitHub Actions / CI
+.github
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.env
+.venv
+venv/
+ENV/
+
+# IDE / editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS / Windows junk
+.DS_Store
+Thumbs.db
+
+# Project-specific sensitive / generated files
+service-account.json
+*.json.key
+docs/
+output/
+downloads/
